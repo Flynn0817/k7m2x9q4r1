@@ -161,7 +161,7 @@ nav{align-items:stretch}
 </div></header>
 <div class="hero"><canvas id="earth" aria-hidden="true"></canvas><div class="wrap" id="intro"></div></div>
 <main class="wrap" id="main"><p>正在读取研究数据…</p></main>
-<footer><div class="wrap"><span>APEC 青年科创研究资料库 · 2026.12.17</span><a href="?tab=about">数据来源与统计口径</a></div></footer>
+<footer><div class="wrap"><span>APEC 青年科创研究资料库 · 2026.12.17</span></div></footer>
 <dialog id="detail" aria-labelledby="detailTitle"><div class="drawer-head"><div id="detailLabel"></div><button id="close" aria-label="关闭详情">×</button></div><div id="detailBody"></div></dialog>
 <div role="status" id="toast" hidden></div>
 <script>
@@ -181,7 +181,7 @@ const icons={
  up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6'
 };
 const icon=(k,size=17)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`;
-const nav={corpus:'报道全库',cases:'精选案例',projects:'项目库',about:'数据说明'};
+const nav={corpus:'报道全库',cases:'精选案例',projects:'项目库'};
 const statusNames={'Completed Project':'已完成','Project in Implementation':'实施中','Approved In-Principle':'已获原则批准','Withdrawn Project':'已撤回','Not Approved In-Principle':'未获原则批准','Approval Revoked':'批准被撤销','未载明':'未标注'};
 const economies={Australia:'澳大利亚',Canada:'加拿大',Chile:'智利',China:'中国','Chinese Taipei':'中国台北','Hong Kong, China':'中国香港',Indonesia:'印度尼西亚',Japan:'日本',Korea:'韩国',Malaysia:'马来西亚',Mexico:'墨西哥','New Zealand':'新西兰','Papua New Guinea':'巴布亚新几内亚',Peru:'秘鲁',Philippines:'菲律宾',Russia:'俄罗斯',Singapore:'新加坡',Thailand:'泰国','United States':'美国','Viet Nam':'越南'};
 const trEconomy=s=>(s||'').split(/;\s*/).map(k=>economies[k]||k||'未载明');
@@ -254,7 +254,6 @@ const chapter={
  corpus:['1995 — 2026','APEC 官网及相关机构的新闻、出版物与官方文件'],
  cases:['2001 — 2026','青年科技创新事件、人物与报道来源'],
  projects:['2006 — 2026','APEC 项目数据库（PDB）中的青年科技相关项目'],
- about:['2026.12.17','数据来源、样本范围与统计方法']
 };
 const tabstate={};
 const select=(key,title,choices,value)=>`<select aria-label="${title}" data-param="${key}">${choices.map(entry=>{const [k,t]=Array.isArray(entry)?entry:[entry,entry];return `<option value="${esc(k)}" ${String(value)===String(k)?'selected':''}>${esc(t)}</option>`}).join('')}</select>`;
@@ -306,7 +305,6 @@ function projectMode(){return params.strict==='1'?'strict':params.all==='1'?'all
 function render(){
  $('tabs').innerHTML=Object.entries(nav).map(([k,v])=>`<a href="?tab=${k}" data-tab="${k}" ${tab===k?'aria-current="page"':''}>${v}</a>`).join('');
  document.title=nav[tab]+' · APEC 青年科创研究资料库';hero();
- if(tab==='about')return about();
  records=cache[tab];filters=facets[tab];
  scopes={corpus:{all:'全部字段',title:'标题',theme:'主题词',source:'来源',id:'文献编号'},cases:{all:'全部字段',title:'事件名称',people:'人物与行动',report:'报道标题',source:'发布者',id:'案例 / R 编号',text:'已提取正文'},projects:{all:'全部字段',title:'项目名称',id:'PDB 编号',theme:'项目主题',impl:'实施机构',text:'项目摘要'}}[tab];
  const tip=matchMedia('(max-width:680px)').matches?{corpus:'标题、主题词或编号',cases:'事件、报道或人物',projects:'名称或 PDB 编号'}:{corpus:'搜索中英文标题、主题词、专题或文献编号',cases:'搜索事件、青年人物、报道标题或 R 编号',projects:'搜索项目名称、实施机构、提案经济体或 PDB 编号'};
@@ -317,9 +315,10 @@ function render(){
  <section class="panel results"><div class="tools"><h2 id="total" role="status"></h2><div class="controls">
  ${button(icon('list')+'<span>紧凑</span>','id="compact" title="切换行距" aria-label="切换行距"')}
  ${button(icon('share')+'<span>复制链接</span>','data-copy title="复制检索链接" aria-label="复制检索链接"')}
+ ${tab==='cases'?button(icon('folder')+'<span>编码表</span>','data-files aria-expanded="false" aria-controls="downloads" aria-label="编码表" title="编码表"'):''}
  ${tab==='projects'?button(icon('folder')+'<span>项目资料</span>','data-files aria-expanded="false" aria-controls="downloads" aria-label="项目资料" title="项目资料"'):''}
  ${button(icon('download')+'导出 CSV','id="export"','plain')}</div></div>
- ${tab==='projects'?projectDownloads():''}<div class="list ${tab}" id="list"></div><div class="pagebar" id="pages"></div></section>
+ ${tab==='projects'?projectDownloads():tab==='cases'?codingDownloads():''}<div class="list ${tab}" id="list"></div><div class="pagebar" id="pages"></div></section>
 `;
  const facetSelect=([k,l,get,values])=>select(k,l,[['','全部'+l],...values.map(v=>[v,k==='ps'?official(v):v])],params[k]||'');
  const seg=tab==='cases'?[['events','按事件'],['reports','按报道']]:tab==='projects'?[['entity','项目实体'],['all','全部记录'],['strict','严格样本']]:[];
@@ -508,17 +507,8 @@ function projectDownloads(){
  <div class="links">${safeLink(site+'downloads/项目清单.xlsx','项目清单 XLSX')}${safeLink(site+'downloads/项目文档清单.csv','文档索引 CSV')}</div>
  <details><summary>项目 PDF 合集</summary><div class="links">${[1,2,3].map(i=>safeLink(site+'downloads/APEC项目.zip.part'+i,'分卷 '+i)).join('')}</div><small>下载全部分卷，依次按二进制合并成 ZIP 后解压。</small></details></div>`;
 }
-function about(){
- const parts=[
- ['三个子库如何计数','报道全库按公开文献计，精选案例按事件和报道分别计，项目库按 PDB 记录或归并后的项目实体计。三库独立统计，数量不可相加或互作分母。'],
- ['报道全库 · 632 条','收录 APEC 官网、秘书处和相关机构的公开文献，最新日期为 2026 年 10 月 27 日。仅 293 条属于新闻报道类。核心 219 条、边缘 254 条、排除 159 条。排除类保留供回查。','全部文献均有原文链接。15 条无日期，按年统计时剔除。122 条缺少中文标题，展示英文原题。'],
- ['精选案例 · 59 个事件，122 条报道记录','按事件归档人物、科技行动和报道。事件分核心 35 个、延伸 24 个。报道来自官方机构、媒体、高校和社交平台，最新日期为 2026 年 11 月 19 日。','沿用原始来源评级，A 级 66 条（APEC 官网发布）、B 级 13 条、C 级 35 条、未标级 8 条。3 组共 6 条记录跨事件共享。95 条有公开链接，27 条无公开地址，5 条缺少发布日期。正文检索仅覆盖网页已提取文本的 82 条记录。'],
- ['新闻报道编码 · 78 篇','122 条记录去除重复、跨案例共享及非新闻佐证材料后，得到 110 个候选。纳入标准为明确的青年行动主体、具体的科技创新行动，以及可核验且已发生的新闻事实。','编码样本分核心层 50 篇、延伸层 28 篇，独立于事件层级。编码号与报道库编号按原件索引关联。三级编码包括开放式、主轴与选择性编码。节点占比以 78 篇为分母，允许多选。'],
- ['词频语料 · 113 篇正文','从 122 条记录中扣除 5 条视频号线索和 4 条线上核验存档，得到 113 篇有效文本。词频按独立语料表统计，与编码样本、网页可检索正文的范围各有不同。'],
- ['PDB 青年科技相关项目候选库 · 445 条记录','来源为 APEC Project Database。按规范化项目名称归并为 414 个实体。445 条中有 294 条正文未找到明确青年称谓，12 条为背景项目。','严格青年×科技创新样本共 44 条，须同时满足有效状态、原文明确涉及青年主体、具备科技行动依据且非背景项目。项目获批或实施不代表创新成果已经实现。','实体视图先筛选记录，再从每个同名组中选择一条匹配记录展示。状态与样本标签对应所示记录。同名记录可在详情中逐一查看。'],
- ['数据版本','依据 2026 年 12 月 17 日数据报告、案例汇总、原件整理索引、项目逐条清单、编码手册及统计表整理。编号沿用原始资料，缺项不补推。']
- ];
- $('main').innerHTML='<article id="method" class="panel">'+parts.map(([h,...ps])=>'<section><h2>'+h+'</h2>'+ps.map(p=>'<p>'+p+'</p>').join('')+'</section>').join('')+'<div class="links">'+button(icon('download')+'编码样本 CSV','data-samples','plain')+button(icon('download')+'节点频次 CSV','data-nodes','plain')+'</div></article>';
+function codingDownloads(){
+ return `<div id="downloads" hidden><div class="links">${button(icon('download')+'编码样本 CSV','data-samples','plain')}${button(icon('download')+'节点频次 CSV','data-nodes','plain')}</div></div>`;
 }
 
 function sampleCSV(){
