@@ -300,7 +300,7 @@ function go(k,options){
  tabstate[tab]={...params};tab=k;params=options??{...tabstate[k]};sync(true);render();window.scrollTo(0,0);if(k==='cases'&&params.case)detail(params.case);
 }
 function hero(){
- const units={corpus:'条文献',cases:'个事件',projects:'条候选记录'};
+ const units={corpus:'条',cases:'个',projects:'条'};
  const count=cache[tab]?.length;
  const total=count==null?'':`<div class="headline-count"><strong>${count}</strong><span>${units[tab]}</span></div>`;
  $('intro').innerHTML=`<div class="headline"><h1>${nav[tab]}</h1>${total}</div>
