@@ -546,7 +546,7 @@ var INIT_Q=location.search;
 var DATA=null,S={tab:"corpus",cq:"",cy:"",cc:"",cg:"",pq:"",pt:"",py:"",ps:"",strict:false,page:1,size:30};
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
-function load(){var box=document.getElementById("loading");fetch("data.json").then(function(r){return r.json()}).then(function(d){DATA=d;init();if(box)box.remove()}).catch(function(e){if(box)box.textContent="数据加载失败，请刷新重试（"+e.message+"）"})}
+function load(){var box=document.getElementById("loading");fetch("data.json?v=20261217b",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){DATA=d;init();if(box)box.remove()}).catch(function(e){if(box)box.textContent="数据加载失败，请刷新重试（"+e.message+"）"})}
 function init(){var cs=DATA.caseStats,ps=DATA.projStats;
 el("stats").innerHTML="<span><b>"+DATA.statsCorpus.n+"</b>报道全库</span><span><b>"+cs.cases+"</b>案例</span><span><b>"+cs.reports+"</b>报道</span><span><b>"+DATA.projStats.entityNorm+"</b>项目实体</span><span><b>"+DATA.projStats.strict44+"</b>严格符合</span><span><b>"+ps.withLocal+"</b>可看原件</span>";
 var ys={},ms={};DATA.cases.forEach(function(c){if(c.year)ys[c.year]=1;if(c.cat)ms[c.cat]=1});
