@@ -145,6 +145,11 @@ nav{align-items:stretch}
  #downloads{padding:0 12px}.controls{gap:10px}
 }
 @media(max-width:360px){.headline-count{padding-left:12px}.headline{gap:12px}.controls{gap:7px}.tools{padding-inline:10px}.seg button{padding-inline:6px}.thead{gap:9px}.pagebar button{font-size:13px;min-width:22px}.filters .seg{gap:0}}
+
+.record{position:relative}
+.record-link{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:14px;white-space:nowrap;padding:6px 2px}
+.record .item,.list .thead{padding-right:65px}
+@media(max-width:680px){.record .item{padding-right:14px;grid-template-columns:auto 1fr auto 48px}.record-link{top:auto;bottom:9px;right:11px;transform:none;font-size:13px}.list .thead{padding-right:10px}}
 </style>
 </head>
 <body>
@@ -398,6 +403,9 @@ const columnsFor=()=>tab==='corpus'?[['date','发布日期',x=>x.date],['title',
  tab==='projects'?[['year','年份',x=>x.year],['title','项目名称',x=>x.title],['status','官方状态',x=>official(x.status)],['strict','样本',x=>+x.strict44]]:
  byReport()?[['date','日期',x=>dateOf(x.r)],['title','报道标题',x=>x.r.title],['grade','来源',x=>x.r.grade],['level','案例层级',x=>x.status]]:
  [['year','年份',x=>x.year],['title','事件名称',x=>x.title],['count','报道数',x=>x.hits.length],['level','层级',x=>x.status]];
+const permalink=(k,id,r)=>site+'?'+new URLSearchParams({tab:k,[{cases:'case',corpus:'doc',projects:'proj'}[k]]:id,...(r?{report:r}:{})});
+const fileURL=r=>extra.files['orig/c/'+r.gi]?site+extra.files['orig/c/'+r.gi]:'';
+const sourceName=r=>r.url?'原文':fileURL(r).endsWith('.xlsx')?'索引':'存档';
 function item(x){
  const c=tab==='corpus',p=tab==='projects',r=x.r;
  const id=c?x.id:p?x.i:x.id;
@@ -405,9 +413,11 @@ function item(x){
  const meta=c?[x.top,x.publisher===x.top?'':x.publisher]:p?['PDB '+x.pdb,x.economies.join('、'),x.forumZh]:r?[r.r,r.publisher,x.title]:[x.cat,x.category];
  const col3=c?esc(x.doc_type):p?esc(official(x.status)):r?pill(r.grade==='未标级'?r.grade:r.grade+' 级'):x.hits.length+(x.hits.length!==x.reports.length?' / '+x.reports.length:'')+' 条';
  const level=c?x.tier:p?x.strict44?'严格样本':'候选':x.status;
- return `<button type="button" class="item" data-id="${esc(id)}" ${r?'data-r="'+esc(r.r)+'"':''}>
+ const href=r?r.url||fileURL(r):c||p?x.url:permalink('cases',id);
+ const linkLabel=r?sourceName(r):c?'原文':p?'官网':'事件';
+ return `<div class="record"><button type="button" class="item"  data-id="${esc(id)}" ${r?'data-r="'+esc(r.r)+'"':''}>
  <span class="date">${esc(date||'未载明')}</span><div class="maintext"><h3>${esc(r?r.title:x.title)}</h3><div class="meta">${esc(unique(meta).join('　·　'))}</div></div>
- <span class="type">${col3}</span><span class="amount">${pill(level)}</span><span class="open">${icon('open',15)}</span></button>`;
+ <span class="type">${col3}</span><span class="amount">${pill(level)}</span><span class="open"></span></button><a class="record-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${linkLabel} · ${esc(r?r.title:x.title)}">${linkLabel} ↗</a></div>`;
 }
 function results(){
  activeRows=filtered();
@@ -447,9 +457,9 @@ function csv(name,rows){
 }
 function downloadRows(){
  const a=activeRows;
- if(tab==='cases')return csv('精选案例_报道明细',[['事件编号','事件名称','事件年份','事件层级','机制','议题','报道库编号','报道标题','发布日期','发布者','来源等级','跨案例共享','原文网址','编码样本编号'],...a.flatMap(x=>x.hits.map(r=>[x.id,x.title,x.year,x.status,x.cat,x.category,r.r,r.title,dateOf(r),r.publisher,r.grade,r.shared?'是':'否',r.url,codeByR[r.r]]))]);
- if(tab==='corpus')return csv('公开文献',[['文献编号','标题','原题','发布日期','专题','类型','分级','发布者','媒介类型','主题词','原文网址'],...a.map(x=>[x.id,x.title,x.title_orig,x.date,x.top,x.doc_type,x.tier,x.publisher,x.media,x.theme.join('、'),x.url])]);
- csv('项目库_'+({all:'候选记录',strict:'严格样本',entity:'项目实体'})[projectMode()],[['项目实体编号','PDB编号','项目名称','年份','官方状态','严格样本（该记录）','主题','主办机制','实施机构','提案经济体','资金来源','预算','项目页'],...a.map(x=>[x.entityNorm,x.pdb,x.title,x.year,official(x.status),x.strict44?'是':'否',x.theme.join('、'),x.forumZh,x.impl,x.economies.join('、'),x.fundZh,x.cost,x.url])]);
+ if(tab==='cases')return csv('精选案例_报道明细',[['事件编号','事件名称','事件年份','事件层级','机制','议题','报道库编号','报道标题','发布日期','发布者','来源等级','跨案例共享','原文网址','编码样本编号','来源类型','可访问链接','报道详情链接','事件链接'],...a.flatMap(x=>x.hits.map(r=>[x.id,x.title,x.year,x.status,x.cat,x.category,r.r,r.title,dateOf(r),r.publisher,r.grade,r.shared?'是':'否',r.url,codeByR[r.r],sourceName(r),r.url||fileURL(r),permalink('cases',x.id,r.r),permalink('cases',x.id)]))]);
+ if(tab==='corpus')return csv('公开文献',[['文献编号','标题','原题','发布日期','专题','类型','分级','发布者','媒介类型','主题词','原文网址','文献详情链接'],...a.map(x=>[x.id,x.title,x.title_orig,x.date,x.top,x.doc_type,x.tier,x.publisher,x.media,x.theme.join('、'),x.url,permalink('corpus',x.id)])]);
+ csv('项目库_'+({all:'候选记录',strict:'严格样本',entity:'项目实体'})[projectMode()],[['项目实体编号','PDB编号','项目名称','年份','官方状态','严格样本（该记录）','主题','主办机制','实施机构','提案经济体','资金来源','预算','项目页','项目详情链接'],...a.map(x=>[x.entityNorm,x.pdb,x.title,x.year,official(x.status),x.strict44?'是':'否',x.theme.join('、'),x.forumZh,x.impl,x.economies.join('、'),x.fundZh,x.cost,x.url,permalink('projects',x.i)])]);
 }
 const fields=entries=>'<dl>'+entries.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v||'未载明')+'</dd>').join('')+'</dl>';
 const archive=key=>extra.files[key]?safeLink(site+extra.files[key],(extra.files[key].endsWith('.xlsx')?'查看索引 · ':'查看存档 · ')+extra.files[key].split('.').pop().toUpperCase()):'';
