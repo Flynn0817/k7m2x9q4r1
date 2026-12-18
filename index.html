@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#092447">
-<title>APEC 青年科创研究资料库</title>
+<title>APEC 青年科技创新实践与传播数字资料库</title>
 <style>*{box-sizing:border-box}
 :root{--navy:#102d4c;--blue:#115da7;--aqua:#007f84;--line:#dce5ed;--muted:#566c81;--ice:#f3f7fb;--shadow:0 4px 16px #143c6310}
 body{margin:0;background:var(--ice);font:16px/1.6 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;color:var(--navy);font-variant-numeric:tabular-nums}
@@ -150,18 +150,18 @@ nav{align-items:stretch}
 .record-link{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:14px;white-space:nowrap;padding:6px 2px}
 .record .item,.list .thead{padding-right:65px}
 @media(max-width:680px){.record .item{padding-right:14px;grid-template-columns:auto 1fr auto 48px}.record-link{top:auto;bottom:9px;right:11px;transform:none;font-size:13px}.list .thead{padding-right:10px}}
-</style>
+@media(max-width:680px){.brand{white-space:normal;line-height:1.35}.mast nav{gap:18px}}</style>
 </head>
 <body>
 <header><div class="wrap mast">
-<a class="brand" href="?tab=corpus" aria-label="APEC 青年科创研究资料库首页">
-<div>APEC <span>青年科创研究资料库</span></div></a>
+<a class="brand" href="?tab=corpus" aria-label="APEC 青年科技创新实践与传播数字资料库首页">
+<div>APEC <span>青年科技创新实践与传播数字资料库</span></div></a>
 <nav aria-label="资料库导航" id="tabs"></nav>
 <div class="updated">2026.12.17 更新</div>
 </div></header>
 <div class="hero"><canvas id="earth" aria-hidden="true"></canvas><div class="wrap" id="intro"></div></div>
 <main class="wrap" id="main"><p>正在读取研究数据…</p></main>
-<footer><div class="wrap"><span>APEC 青年科创研究资料库 · 2026.12.17</span></div></footer>
+<footer><div class="wrap"><span>APEC 青年科技创新实践与传播数字资料库 · 2026.12.17</span></div></footer>
 <dialog id="detail" aria-labelledby="detailTitle"><div class="drawer-head"><div id="detailLabel"></div><button id="close" aria-label="关闭详情">×</button></div><div id="detailBody"></div></dialog>
 <div role="status" id="toast" hidden></div>
 <script>
@@ -181,7 +181,7 @@ const icons={
  up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6'
 };
 const icon=(k,size=17)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`;
-const nav={corpus:'报道全库',cases:'精选案例',projects:'项目库'};
+const nav={corpus:'文献总库',cases:'事件案例库',projects:'项目库'};
 const statusNames={'Completed Project':'已完成','Project in Implementation':'实施中','Approved In-Principle':'已获原则批准','Withdrawn Project':'已撤回','Not Approved In-Principle':'未获原则批准','Approval Revoked':'批准被撤销','未载明':'未标注'};
 const economies={Australia:'澳大利亚',Canada:'加拿大',Chile:'智利',China:'中国','Chinese Taipei':'中国台北','Hong Kong, China':'中国香港',Indonesia:'印度尼西亚',Japan:'日本',Korea:'韩国',Malaysia:'马来西亚',Mexico:'墨西哥','New Zealand':'新西兰','Papua New Guinea':'巴布亚新几内亚',Peru:'秘鲁',Philippines:'菲律宾',Russia:'俄罗斯',Singapore:'新加坡',Thailand:'泰国','United States':'美国','Viet Nam':'越南'};
 const trEconomy=s=>(s||'').split(/;\s*/).map(k=>economies[k]||k||'未载明');
@@ -304,7 +304,7 @@ function hero(){
 function projectMode(){return params.strict==='1'?'strict':params.all==='1'?'all':'entity'}
 function render(){
  $('tabs').innerHTML=Object.entries(nav).map(([k,v])=>`<a href="?tab=${k}" data-tab="${k}" ${tab===k?'aria-current="page"':''}>${v}</a>`).join('');
- document.title=nav[tab]+' · APEC 青年科创研究资料库';hero();
+ document.title=nav[tab]+' · APEC 青年科技创新实践与传播数字资料库';hero();
  records=cache[tab];filters=facets[tab];
  scopes={corpus:{all:'全部字段',title:'标题',theme:'主题词',source:'来源',id:'文献编号'},cases:{all:'全部字段',title:'事件名称',people:'人物与行动',report:'报道标题',source:'发布者',id:'案例 / R 编号',text:'已提取正文'},projects:{all:'全部字段',title:'项目名称',id:'PDB 编号',theme:'项目主题',impl:'实施机构',text:'项目摘要'}}[tab];
  const tip=matchMedia('(max-width:680px)').matches?{corpus:'标题、主题词或编号',cases:'事件、报道或人物',projects:'名称或 PDB 编号'}:{corpus:'搜索中英文标题、主题词、专题或文献编号',cases:'搜索事件、青年人物、报道标题或 R 编号',projects:'搜索项目名称、实施机构、提案经济体或 PDB 编号'};
@@ -452,7 +452,7 @@ function csv(name,rows){
 }
 function downloadRows(){
  const a=activeRows;
- if(tab==='cases')return csv('精选案例_报道明细',[['事件编号','事件名称','事件年份','事件层级','机制','议题','报道库编号','报道标题','发布日期','发布者','来源等级','跨案例共享','原文网址','编码样本编号','来源类型','可访问链接','报道详情链接','事件链接'],...a.flatMap(x=>x.hits.map(r=>[x.id,x.title,x.year,x.status,x.cat,x.category,r.r,r.title,dateOf(r),r.publisher,r.grade,r.shared?'是':'否',r.url,codeByR[r.r],sourceName(r),r.url||fileURL(r),permalink('cases',x.id,r.r),permalink('cases',x.id)]))]);
+ if(tab==='cases')return csv('事件案例库_报道明细',[['事件编号','事件名称','事件年份','事件层级','机制','议题','报道库编号','报道标题','发布日期','发布者','来源等级','跨案例共享','原文网址','编码样本编号','来源类型','可访问链接','报道详情链接','事件链接'],...a.flatMap(x=>x.hits.map(r=>[x.id,x.title,x.year,x.status,x.cat,x.category,r.r,r.title,dateOf(r),r.publisher,r.grade,r.shared?'是':'否',r.url,codeByR[r.r],sourceName(r),r.url||fileURL(r),permalink('cases',x.id,r.r),permalink('cases',x.id)]))]);
  if(tab==='corpus')return csv('公开文献',[['文献编号','标题','原题','发布日期','专题','类型','分级','发布者','媒介类型','主题词','原文网址','文献详情链接'],...a.map(x=>[x.id,x.title,x.title_orig,x.date,x.top,x.doc_type,x.tier,x.publisher,x.media,x.theme.join('、'),x.url,permalink('corpus',x.id)])]);
  csv('项目库_'+({all:'候选记录',strict:'严格样本',entity:'项目实体'})[projectMode()],[['项目实体编号','PDB编号','项目名称','年份','官方状态','严格样本（该记录）','主题','主办机制','实施机构','提案经济体','资金来源','预算','项目页','项目详情链接'],...a.map(x=>[x.entityNorm,x.pdb,x.title,x.year,official(x.status),x.strict44?'是':'否',x.theme.join('、'),x.forumZh,x.impl,x.economies.join('、'),x.fundZh,x.cost,x.url,permalink('projects',x.i)])]);
 }
